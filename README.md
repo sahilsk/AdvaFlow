@@ -38,9 +38,10 @@ Apple's own dictation engine: no accounts, no cloud keys.
 
 ## Install
 
-Download the latest `Adva-Flow-<version>.dmg` from the
-[Releases](https://github.com/sahilsk/AdvaFlow/releases) page (or the *macOS DMG* workflow's
-artifacts), open it and drag **Adva-Flow** to Applications.
+Download **[Adva-Flow-latest.dmg](https://github.com/sahilsk/AdvaFlow/releases/download/latest/Adva-Flow-latest.dmg)**
+(rebuilt on every change to `main`), or a versioned DMG from the
+[Releases](https://github.com/sahilsk/AdvaFlow/releases) page. Open it and drag **Adva-Flow**
+to Applications.
 
 The app isn't signed with an Apple Developer ID yet, so the first time, right-click it and
 choose **Open**.
@@ -72,8 +73,9 @@ distribution.
 ### CI
 
 `.github/workflows/macos-dmg.yml` builds and tests on every push and pull request and
-uploads the DMG as an artifact. Push a tag like `v0.2.0` to attach the DMG to a GitHub
-release.
+uploads the DMG as a run artifact. Every push to `main` also replaces the **Latest build**
+pre-release (tag `latest`, file `Adva-Flow-latest.dmg`). Push a tag like `v0.2.0` to publish a
+versioned release with `Adva-Flow-0.2.0.dmg`.
 
 ## Where things are stored
 

@@ -38,8 +38,10 @@ ADVA_FLOW_DEMO=1 ADVA_FLOW_BAR_PREVIEW=1 ./target/debug/adva-flow --screenshot d
 ```
 
 CI (`.github/workflows/macos-dmg.yml`) runs on `macos-latest`: it selects the newest Xcode,
-runs `cargo test --release` and `scripts/make-dmg.sh`, uploads the DMG as an artifact, and
-attaches it to the GitHub release for `v*` tags. `CODESIGN_IDENTITY` (a repo secret) is used
+runs `cargo test --release` and `scripts/make-dmg.sh`, and uploads the DMG as an artifact.
+Pushes to `main` then replace the rolling `latest` pre-release (`Adva-Flow-latest.dmg`, made
+with the `gh` CLI and `GH_TOKEN`; needs `permissions: contents: write`); `v*` tags create
+or update a versioned release. `CODESIGN_IDENTITY` (a repo secret) is used
 if set; signing for other Macs also needs the certificate imported into the runner keychain
 and notarisation, neither of which is set up yet.
 
