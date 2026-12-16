@@ -472,7 +472,7 @@ pub fn transcribe_best(path: &str, locale: &str, use_new_engine: bool, on_device
     let raw = match auth {
         SpeechAuth::Allowed => transcribe(path, locale, on_device_only, hints),
         SpeechAuth::Unsupported => Err("Speech recognition uses the Mac's own recogniser and needs macOS".into()),
-        _ => Err("Allow Speech Recognition for Adva-Flow in System Settings → Privacy & Security".into()),
+        _ => Err("Allow Speech Recognition for Adva-Flow in System Settings > Privacy & Security".into()),
     };
     (raw, auth)
 }

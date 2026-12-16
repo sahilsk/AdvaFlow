@@ -87,8 +87,9 @@ pub struct AdvaFlow {
 impl AdvaFlow {
     pub fn new(cc: &eframe::CreationContext<'_>, screenshot: Option<PathBuf>) -> Self {
         let first_run = !Store::exists();
-        let mut store = Store::load();
-        if first_run {
+        let demo = std::env::var_os("ADVA_FLOW_DEMO").is_some();
+        let mut store = if demo { crate::model::demo_store() } else { Store::load() };
+        if first_run && !demo {
             // Start in the Mac's own language (an Indian-English Mac gets en-IN, and so on).
             if let Some(loc) = platform::system_locale() {
                 if platform::LANGUAGES.iter().any(|(id, _)| *id == loc) {
@@ -333,7 +334,7 @@ impl AdvaFlow {
                     let _ = platform::copy_text(&t);
                     platform::request_typing_permission();
                     self.notify(
-                        "Copied — press Cmd+V to paste. To type for you, turn on \"adva-flow-typing\" in System Settings → Privacy & Security → Accessibility.",
+                        "Copied — press Cmd+V to paste. To type for you, turn on \"adva-flow-typing\" in System Settings > Privacy & Security > Accessibility.",
                         true,
                     );
                 } else {
@@ -470,7 +471,7 @@ impl AdvaFlow {
         if self.toast.as_ref().map(|t| t.until < Instant::now()).unwrap_or(false) {
             self.toast = None;
         }
-        if self.dirty && self.screenshot.is_none() {
+        if self.dirty && self.screenshot.is_none() && std::env::var_os("ADVA_FLOW_DEMO").is_none() {
             self.store.save();
             self.dirty = false;
         }
@@ -531,7 +532,7 @@ impl eframe::App for AdvaFlow {
     }
 
     fn on_exit(&mut self, _gl: Option<&eframe::glow::Context>) {
-        if self.screenshot.is_none() {
+        if self.screenshot.is_none() && std::env::var_os("ADVA_FLOW_DEMO").is_none() {
             self.store.save();
         }
     }

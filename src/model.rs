@@ -229,3 +229,44 @@ pub fn stats(history: &[HistoryEntry]) -> Stats {
 pub fn times_faster(wpm: u32) -> f32 {
     (wpm as f32 / 50.0 * 10.0).round() / 10.0
 }
+
+/// Made-up sample data for screenshots and demos (`ADVA_FLOW_DEMO=1`): never saved.
+pub fn demo_store() -> Store {
+    use crate::text::{DictEntry, Snippet};
+    let now = Local::now();
+    let mut st = Store::default();
+    st.settings.first_name = "Alex".into();
+    let items: [(&str, &str, &str, i64, f32, bool); 6] = [
+        ("um so the launch is moved to thursday", "So the launch is moved to Thursday.", "Slack", 4, 3.1, false),
+        ("hi sam thanks for the notes i'll send the draft tonight", "Hi Sam, thanks for the notes. I'll send the draft tonight.", "Mail", 22, 4.6, false),
+        ("can you check the build press enter", "Can you check the build?", "Messages", 47, 2.4, true),
+        ("let's meet at 3 no wait 4 tomorrow", "Let's meet at 4 tomorrow.", "Calendar", 95, 2.9, false),
+        ("add a section about the new floating bar", "Add a section about the new floating bar.", "Notes", 60 * 26, 3.4, false),
+        ("the quarterly numbers look great", "The quarterly numbers look great!", "WhatsApp", 60 * 27, 2.2, false),
+    ];
+    for (raw, text, app, mins_ago, secs, enter) in items {
+        st.add_history(HistoryEntry {
+            id: 0,
+            time: now - chrono::Duration::minutes(mins_ago),
+            raw: raw.into(),
+            text: text.into(),
+            app: app.into(),
+            duration_s: secs,
+            words: crate::text::word_count(text),
+            show_raw: false,
+            pressed_enter: enter,
+        });
+    }
+    st.history.reverse();
+    st.history.sort_by(|a, b| b.time.cmp(&a.time));
+    st.dictionary = vec![
+        DictEntry { word: "Adva-Flow".into(), misspelling: Some("adva flow".into()) },
+        DictEntry { word: "Kubernetes".into(), misspelling: None },
+        DictEntry { word: "Priya".into(), misspelling: None },
+    ];
+    st.snippets = vec![
+        Snippet { trigger: "my calendar link".into(), expansion: "https://cal.example.com/alex".into() },
+        Snippet { trigger: "sign off".into(), expansion: "Thanks,\nAlex".into() },
+    ];
+    st
+}

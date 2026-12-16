@@ -490,7 +490,7 @@ impl AdvaFlow {
                 ui.horizontal(|ui| {
                     if let Some(m) = &d.misspelling {
                         ui.label(RichText::new(m).color(p.muted).strikethrough());
-                        ui.label(RichText::new("→").color(p.muted));
+                        ui.label(RichText::new("»").color(p.muted));
                     }
                     ui.label(RichText::new(&d.word).strong());
                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
@@ -615,7 +615,7 @@ impl AdvaFlow {
                 ui.set_width(ui.available_width());
                 ui.horizontal(|ui| {
                     ui.label(RichText::new(&s.trigger).strong());
-                    ui.label(RichText::new("→").color(p.muted));
+                    ui.label(RichText::new("»").color(p.muted));
                     let preview: String = s.expansion.chars().take(90).collect::<String>().replace('\n', " ");
                     ui.label(RichText::new(preview).color(p.muted));
                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
@@ -967,7 +967,7 @@ impl AdvaFlow {
                     });
                 }
             });
-            ui.label(RichText::new("Adva-Flow types by pasting into whichever window is selected when you finish speaking. Key presses come from a small helper called \"adva-flow-typing\": turn it on once under Privacy & Security → Accessibility and it stays allowed, even when Adva-Flow is updated.").color(p.muted).size(12.5));
+            ui.label(RichText::new("Adva-Flow types by pasting into whichever window is selected when you finish speaking. Key presses come from a small helper called \"adva-flow-typing\": turn it on once under Privacy & Security > Accessibility and it stays allowed, even when Adva-Flow is updated.").color(p.muted).size(12.5));
             if ui.link("Show the helper in Finder").clicked() {
                 if let Some(path) = platform::typing_helper_path() {
                     let _ = std::process::Command::new("open").arg("-R").arg(path).spawn();
