@@ -1,0 +1,40 @@
+[package]
+name = "adva-flow"
+version = "0.1.0"
+edition = "2021"
+
+[[bin]]
+name = "adva-flow"
+path = "src/main.rs"
+
+[dependencies]
+eframe = { version = "0.31", default-features = false, features = ["default_fonts", "glow", "persistence"] }
+egui = "0.31"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+cpal = "0.15"
+hound = "3.5"
+arboard = "3"
+global-hotkey = "0.6"
+chrono = { version = "0.4", features = ["serde"] }
+dirs = "5"
+image = { version = "0.25", default-features = false, features = ["png"] }
+regex = "1"
+winit = "0.30"
+
+[profile.release]
+opt-level = 2
+# Homebrew Rust has no rust-objcopy, which stripping needs; the .app is small anyway.
+strip = "none"
+
+[profile.release.build-override]
+strip = "none"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+libc = "0.2"
+objc2 = "0.6"
+block2 = "0.6"
+objc2-foundation = { version = "0.3", features = ["NSString", "NSURL", "NSLocale", "NSError", "NSOperation", "NSArray", "NSSet", "NSObject", "block2"] }
+objc2-speech = { version = "0.3", features = ["SFSpeechRecognizer", "SFSpeechRecognitionRequest", "SFSpeechRecognitionResult", "SFSpeechRecognitionTask", "SFTranscription", "SFSpeechRecognitionTaskHint", "block2"] }
+objc2-app-kit = { version = "0.3", features = ["NSWorkspace", "NSRunningApplication", "NSView", "NSWindow", "NSColor", "NSResponder", "NSGraphics"] }
+raw-window-handle = "0.6"

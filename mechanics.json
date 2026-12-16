@@ -1,0 +1,185 @@
+{
+ "version": 1,
+ "values": [
+  {
+   "name": "push to talk",
+   "group": "controls",
+   "value": "hold Ctrl+Option+Space (original: Fn)",
+   "source": "main/index.js @0x2f6e82 shortcut map Pe"
+  },
+  {
+   "name": "hands-free toggle",
+   "group": "controls",
+   "value": "Ctrl+Option+Shift+Space (original: Fn+Space)",
+   "source": "main/index.js @0x2f6e82 shortcut map Pe"
+  },
+  {
+   "name": "paste last transcript",
+   "group": "controls",
+   "value": "Cmd+Ctrl+V",
+   "source": "main/index.js @0x2f6e82 shortcut map Pe"
+  },
+  {
+   "name": "copy last transcript",
+   "group": "controls",
+   "value": "Cmd+Ctrl+C",
+   "source": "main/index.js @0x2f6e82 shortcut map Pe"
+  },
+  {
+   "name": "cancel dictation",
+   "group": "controls",
+   "value": "Esc",
+   "source": "main/index.js @0x2f6e82 shortcut map Pe"
+  },
+  {
+   "name": "wpm sample size",
+   "group": "stats",
+   "value": 100,
+   "unit": "dictations",
+   "source": "main/index.js @0x54149d calculateWpm"
+  },
+  {
+   "name": "bad duration threshold",
+   "group": "stats",
+   "value": 400,
+   "unit": "s",
+   "source": "main/index.js badDurationThreshold"
+  },
+  {
+   "name": "typing speed baseline",
+   "group": "stats",
+   "value": 50,
+   "unit": "wpm",
+   "source": "renderer/hub/index.js $6"
+  },
+  {
+   "name": "default cleanup level",
+   "group": "cleanup",
+   "value": "Light",
+   "source": "main/index.js module 58616 G1=Light"
+  },
+  {
+   "name": "default style",
+   "group": "style",
+   "value": "formal",
+   "source": "main/index.js module 29264"
+  },
+  {
+   "name": "press enter command default",
+   "group": "commands",
+   "value": false,
+   "source": "main/index.js pressEnterCommandEnabled:!1"
+  },
+  {
+   "name": "press enter regex",
+   "group": "commands",
+   "value": "([.!?;])?\\s*\\bpress enter\\s*([.!?,;:-]*)\\s*$",
+   "source": "main/index.js Sn"
+  },
+  {
+   "name": "snippet expansion limit",
+   "group": "snippets",
+   "value": 4000,
+   "unit": "chars",
+   "estimated": true
+  },
+  {
+   "name": "speech engine",
+   "group": "transcription",
+   "value": "Apple SpeechAnalyzer DictationTranscriber (longDictation), classic SFSpeechRecognizer fallback",
+   "source": "person's request: macOS SFSpeechRecognizer as in their Vocalis project"
+  },
+  {
+   "name": "clipboard restore delay",
+   "group": "paste",
+   "value": 0.5,
+   "unit": "s",
+   "source": "helper sub_1003b4e2c"
+  },
+  {
+   "name": "wait before paste keystroke",
+   "group": "paste",
+   "value": 150,
+   "unit": "ms",
+   "source": "helper sub_10039fa68 @0x1003a04c8 usleep(0x249f0)"
+  },
+  {
+   "name": "key down to key up gap",
+   "group": "paste",
+   "value": 5,
+   "unit": "ms",
+   "source": "helper sub_1003a6450 usleep(0x1388)"
+  },
+  {
+   "name": "paste event flags",
+   "group": "paste",
+   "value": "0x100000 (Command)",
+   "source": "helper sub_1003a6450 CGEventSetFlags"
+  },
+  {
+   "name": "paste event tap",
+   "group": "paste",
+   "value": "session (1)",
+   "source": "helper sub_1003a6450 CGEventPost(1)"
+  },
+  {
+   "name": "V key lookup",
+   "group": "paste",
+   "value": "current layout, then ASCII-capable layout, else 9",
+   "source": "helper sub_1003a126c / sub_1003a1ec0"
+  },
+  {
+   "name": "tap debounce",
+   "group": "controls",
+   "value": 500,
+   "unit": "ms",
+   "source": "main/index.js DICTATION_DEBOUNCE_DELAY B=500"
+  },
+  {
+   "name": "double press locks hands-free",
+   "group": "controls",
+   "value": true,
+   "source": "main/index.js nt() waits DICTATION_DEBOUNCE_DELAY for a double press"
+  },
+  {
+   "name": "duration warning",
+   "group": "recording",
+   "value": 19,
+   "unit": "min",
+   "source": "main/index.js DICTATION_DURATION_WARNING_TIMEOUT F=19*q"
+  },
+  {
+   "name": "max dictation length",
+   "group": "recording",
+   "value": 20,
+   "unit": "min",
+   "source": "main/index.js DICTATION_DURATION_TIMEOUT W=20*q"
+  },
+  {
+   "name": "sample rate",
+   "group": "recording",
+   "value": 16000,
+   "unit": "Hz",
+   "source": "main/index.js O=16e3 (original); Adva-Flow keeps the mic's own rate for Apple's engines"
+  },
+  {
+   "name": "cleanup level rules",
+   "group": "cleanup",
+   "value": "local filler/repeat/correction rules",
+   "estimated": true
+  },
+  {
+   "name": "listening tail after release",
+   "group": "recording",
+   "value": 300,
+   "unit": "ms",
+   "estimated": true
+  },
+  {
+   "name": "press enter variants and engine hint",
+   "group": "commands",
+   "value": "also 'hit enter', 'press return'; 'press enter' given to the engine as a hint",
+   "estimated": true
+  }
+ ]
+}

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleIdentifier</key><string>com.advaflow.app</string>
+  <key>CFBundleName</key><string>Adva-Flow</string>
+  <key>CFBundleShortVersionString</key><string>0.1.0</string>
+  <key>NSMicrophoneUsageDescription</key><string>Adva-Flow listens while you hold your shortcut so it can type what you say.</string>
+  <key>NSSpeechRecognitionUsageDescription</key><string>Adva-Flow uses the Mac's speech recognition to turn your voice into text.</string>
+</dict>
+</plist>
