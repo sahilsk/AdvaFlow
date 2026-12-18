@@ -2,8 +2,8 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-  <key>CFBundleIdentifier</key><string>com.advaflow.typing</string>
-  <key>CFBundleName</key><string>Adva-Flow Typing</string>
+  <key>CFBundleIdentifier</key><string>com.advaflow.keys</string>
+  <key>CFBundleName</key><string>Adva-Flow Keys</string>
   <key>CFBundleShortVersionString</key><string>1.0</string>
 </dict>
 </plist>

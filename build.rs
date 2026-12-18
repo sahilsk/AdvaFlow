@@ -17,15 +17,15 @@ fn main() {
 
         // The typing helper is built once and then kept as-is (macOS ties the
         // Accessibility permission to its exact bytes), so only build it if missing.
-        let typing = manifest.join("helper/bin/adva-flow-typing");
+        let typing = manifest.join("helper/bin/adva-flow-keys");
         if !typing.exists() {
             let _ = std::fs::create_dir_all(manifest.join("helper/bin"));
             let _ = Command::new("xcrun")
                 .args(["clang", "-O2", "-mmacosx-version-min=11.0", "-framework", "ApplicationServices", "-framework", "CoreFoundation"])
-                .arg(manifest.join("helper/typing.c"))
+                .arg(manifest.join("helper/keys.c"))
                 .arg("-o")
                 .arg(&typing)
-                .arg(format!("-Wl,-sectcreate,__TEXT,__info_plist,{}", manifest.join("helper/typing-Info.plist").display()))
+                .arg(format!("-Wl,-sectcreate,__TEXT,__info_plist,{}", manifest.join("helper/keys-Info.plist").display()))
                 .status();
         }
 

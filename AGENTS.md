@@ -60,9 +60,9 @@ src/platform.rs    macOS glue: speech engines, frontmost app, paste, V key, perm
 src/audio.rs       microphone capture (cpal) → normalised mono WAV
 src/hotkeys.rs     global shortcuts (global-hotkey crate) → Action
 helper/speech.swift      Apple SpeechAnalyzer + DictationTranscriber, built by build.rs
-helper/typing.c          the only code that presses keys (check / request / paste)
-helper/bin/adva-flow-typing  PREBUILT typing helper, committed; do not rebuild casually (see §5)
-helper/typing-Info.plist     embedded into the typing helper
+helper/keys.c          the only code that presses keys (check / request / paste / key)
+helper/bin/adva-flow-keys  PREBUILT typing helper, committed; do not rebuild casually (see §5)
+helper/keys-Info.plist     embedded into the typing helper
 Info.plist               embedded into the main binary (usage descriptions)
 packaging/Info.plist     the .app bundle's Info.plist (__VERSION__ is filled in by make-dmg.sh)
 build.rs                 embeds Info.plist, builds the Swift helper, builds the typing helper if missing
@@ -89,7 +89,9 @@ Phase::Working   (spinner, pulsing dots on the bar)
    ▼
 on_work_done()   the text pipeline (in order):
    apply_cleanup(level) → apply_dictionary → apply_style(style for the app's group)
-   → apply_snippets → press_enter (if enabled)
+   → apply_snippets → Enter, by `Settings::enter_mode()`: Off / WhenSaid (`press_enter`
+     strips a trailing "press enter" and returns true) / Always (strip it, always true).
+     The old `press_enter_command: true` carries over as Always.
    then a HistoryEntry is saved, and the text is either
    • pasted into the window selected *now* (platform::paste_into, on a thread), or
    • appended to the "Try it here" box when the dictation started from the hub (target None).
@@ -131,7 +133,7 @@ handler.
    server unless `on_device_only`.
 
 Hints = dictionary words + snippet cues + ("press enter", "hit enter", "press return") when
-the press-enter command is on. Without that hint Apple hears "press enter" as "present".
+the Enter mode isn't Off. Without that hint Apple hears "press enter" as "present".
 
 Audio: the microphone's own sample rate (not 16 kHz; downsampling here hurt accuracy),
 mono, DC offset removed, quiet recordings boosted up to 8× (`audio::normalize`).
@@ -153,14 +155,18 @@ These have each caused a real failure. Keep the fixes:
    __TEXT __info_plist`).
 2. **Permissions are tied to exact bytes.** Ad-hoc signed binaries are identified by their
    cdhash, so every rebuild of `adva-flow` loses Accessibility. That's why **key presses go
-   through `helper/bin/adva-flow-typing`**: a prebuilt, committed C binary that is copied
+   through `helper/bin/adva-flow-keys`**: a prebuilt, committed C binary that is copied
    unchanged to Application Support and run with `run_disclaimed`, so macOS checks *its*
    permission, which survives app rebuilds. Do not edit or rebuild it unless behaviour must
-   change. If you must: change `helper/typing.c`, delete `helper/bin/adva-flow-typing`, run
+   change. If you must: change `helper/keys.c`, delete `helper/bin/adva-flow-keys`, run
    `cargo build` (build.rs recreates it), commit it, and tell users they have to turn on
-   "adva-flow-typing" again.
+   "adva-flow-keys" again.
    Its commands: `check` (exit 0 = allowed), `request` (macOS dialog),
-   `paste <vkey> [enter]` (Cmd+V, 5 ms key down/up, session tap; then Return).
+   `paste <vkey> [enter [ms]]` (Cmd+V, 5 ms key down/up, session tap; then, after `ms`
+   (the app passes 120), Return: an instant Return was lost in Chrome web editors),
+   `key <code> [cmd]` (any single key). It replaced the earlier `adva-flow-typing`; the new
+   name made macOS list it as a fresh entry instead of an old switch that looked on but
+   was stale.
 3. **Transparency.** The GL config follows the root viewport, so `main.rs` sets
    `with_transparent(true)` for the floating bar's sake. `platform::make_window_solid` then
    makes the main NSWindow opaque again. The main window uses a full-size content view with
@@ -232,7 +238,7 @@ Stats (`stats()`): WPM is computed over the newest 100 entries with words > 0 an
 - If the engine mishears the phrase, add it to the hints in `finish_now`. Test with
   `say -o t.aiff "..." && afconvert -f WAVE -d LEI16@48000 t.aiff t.wav`, then
   `adva-speech t.wav en-US`.
-- New keys to press: extend `helper/typing.c` (§5.2 applies) or, better, only chain
+- New keys to press: extend `helper/keys.c` (§5.2 applies) or, better, only chain
   existing helper commands.
 
 ### Add a language

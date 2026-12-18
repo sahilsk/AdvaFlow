@@ -272,7 +272,7 @@ impl AdvaFlow {
         let new_engine = self.store.settings.new_engine;
         let mut hints: Vec<String> = self.store.dictionary.iter().map(|d| d.word.clone()).collect();
         hints.extend(self.store.snippets.iter().map(|s| s.trigger.clone()));
-        if self.store.settings.press_enter_command {
+        if self.store.settings.enter_mode() != crate::model::EnterMode::Off {
             // Without this hint Apple's engine hears "press enter" as "present".
             hints.extend(["press enter", "hit enter", "press return"].map(String::from));
         }
@@ -300,7 +300,12 @@ impl AdvaFlow {
         t = text::apply_dictionary(&t, &self.store.dictionary);
         t = text::apply_style(&t, set.style_for(group), group);
         t = text::apply_snippets(&t, &self.store.snippets);
-        let (t, enter) = if set.press_enter_command { text::press_enter(&t) } else { (t, false) };
+        let (t, enter) = match set.enter_mode() {
+            crate::model::EnterMode::Off => (t, false),
+            crate::model::EnterMode::WhenSaid => text::press_enter(&t),
+            // Enter every time; a spoken "press enter" is just taken out of the text.
+            crate::model::EnterMode::Always => (text::press_enter(&t).0, true),
+        };
         let raw_kept = text::press_enter(&raw).0;
         let entry = HistoryEntry {
             id: 0,
@@ -334,7 +339,7 @@ impl AdvaFlow {
                     let _ = platform::copy_text(&t);
                     platform::request_typing_permission();
                     self.notify(
-                        "Copied — press Cmd+V to paste. To type for you, turn on \"adva-flow-typing\" in System Settings > Privacy & Security > Accessibility.",
+                        "Copied — press Cmd+V to paste. To type for you, turn on \"adva-flow-keys\" in System Settings > Privacy & Security > Accessibility.",
                         true,
                     );
                 } else {

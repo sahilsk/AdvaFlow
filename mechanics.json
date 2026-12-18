@@ -180,6 +180,19 @@
    "group": "commands",
    "value": "also 'hit enter', 'press return'; 'press enter' given to the engine as a hint",
    "estimated": true
+  },
+  {
+   "name": "wait before Enter after paste",
+   "group": "commands",
+   "value": 120,
+   "unit": "ms",
+   "estimated": true
+  },
+  {
+   "name": "Enter modes",
+   "group": "commands",
+   "value": "Never / when I say press enter / after every dictation",
+   "estimated": true
   }
  ]
 }

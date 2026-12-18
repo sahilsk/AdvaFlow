@@ -51,7 +51,7 @@ choose **Open**.
 | Permission | Why | Where |
 |---|---|---|
 | Microphone | to hear you | asked the first time you dictate |
-| Accessibility for **adva-flow-typing** | to press `Cmd + V` / Enter in other apps | System Settings > Privacy & Security > Accessibility |
+| Accessibility for **adva-flow-keys** | to press `Cmd + V` / Enter in other apps | System Settings > Privacy & Security > Accessibility |
 | Speech Recognition | only for the classic backup engine | asked when needed |
 
 Until typing is allowed, Adva-Flow copies the text and asks you to press `Cmd + V`.

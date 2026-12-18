@@ -269,19 +269,19 @@ mod mac {
         fn CGRequestPostEventAccess() -> bool;
     }
 
-    /// The typing helper (helper/typing.c, built once and kept unchanged): macOS
+    /// The typing helper (helper/keys.c, built once and kept unchanged): macOS
     /// remembers Accessibility for one exact copy of a program, and Adva-Flow itself
     /// changes with every rebuild, so key presses go through this stable helper.
-    const TYPING: &[u8] = include_bytes!(concat!(env!("CARGO_MANIFEST_DIR"), "/helper/bin/adva-flow-typing"));
+    const TYPING: &[u8] = include_bytes!(concat!(env!("CARGO_MANIFEST_DIR"), "/helper/bin/adva-flow-keys"));
 
     pub fn typing_helper() -> Option<std::path::PathBuf> {
         let dir = crate::model::data_dir().join("bin");
-        let path = dir.join("adva-flow-typing");
+        let path = dir.join("adva-flow-keys");
         let same = std::fs::read(&path).map(|b| b == TYPING).unwrap_or(false);
         if !same {
             use std::os::unix::fs::PermissionsExt;
             std::fs::create_dir_all(&dir).ok()?;
-            let tmp = dir.join("adva-flow-typing.tmp");
+            let tmp = dir.join("adva-flow-keys.tmp");
             std::fs::write(&tmp, TYPING).ok()?;
             std::fs::set_permissions(&tmp, std::fs::Permissions::from_mode(0o755)).ok()?;
             std::fs::rename(&tmp, &path).ok()?;
@@ -337,11 +337,14 @@ mod mac {
         let code = v_key.to_string();
         let mut args = vec!["paste", code.as_str()];
         if enter {
-            args.push("enter");
+            // Wait before Return so the paste lands first (web editors in Chrome
+            // handle a paste a moment later; an instant Return was lost).
+            args.extend(["enter", "120"]);
         }
         if run_typing(&args) != Some(0) {
             key(v_key, true);
             if enter {
+                std::thread::sleep(Duration::from_millis(120));
                 key(super::RETURN_KEY, false);
             }
         }

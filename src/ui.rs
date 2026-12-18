@@ -289,7 +289,7 @@ impl AdvaFlow {
                     let msg = match (needs_speech, needs_typing) {
                         (true, true) => "Finish setup: allow speech recognition, and Accessibility so Adva-Flow can type into the selected window.",
                         (true, false) => "Finish setup to dictate: allow the microphone and Mac speech recognition.",
-                        _ => "Turn on \"adva-flow-typing\" under Accessibility so Adva-Flow can type into the selected window (until then it copies the text).",
+                        _ => "Turn on \"adva-flow-keys\" under Accessibility so Adva-Flow can type into the selected window (until then it copies the text).",
                     };
                     ui.label(RichText::new(msg).color(INK));
                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
@@ -926,8 +926,23 @@ impl AdvaFlow {
             }
             changed |= ui.checkbox(&mut s.on_device_only, "Classic recogniser: keep speech on this Mac").changed();
             ui.label(RichText::new("Used for languages the new engine doesn't know, or when it's turned off. When this is off, Apple's servers may help.").color(p.muted).size(12.5));
-            changed |= ui.checkbox(&mut s.press_enter_command, "\"Press enter\" command").changed();
-            ui.label(RichText::new("Finish a dictation by saying \"press enter\" (or \"hit enter\"): the words are typed without it, then Enter is pressed — handy to send a chat message. Works when typing into another app.").color(p.muted).size(12.5));
+            ui.add_space(4.0);
+            ui.label(RichText::new("Press Enter after typing").strong());
+            let current = s.enter_mode();
+            ui.horizontal_wrapped(|ui| {
+                for m in crate::model::EnterMode::ALL {
+                    if ui.radio(current == m, m.label()).clicked() && current != m {
+                        s.enter_mode = Some(m);
+                        changed = true;
+                    }
+                }
+            });
+            ui.label(RichText::new(match current {
+                crate::model::EnterMode::Off => "Your words are typed and nothing else is pressed.",
+                crate::model::EnterMode::WhenSaid => "End with \"press enter\" (or \"hit enter\") to send: the phrase isn't typed, then Enter is pressed.",
+                crate::model::EnterMode::Always => "Enter is pressed right after your words are typed, so chat messages send by themselves.",
+            }).color(p.muted).size(12.5));
+            ui.add_space(4.0);
             changed |= ui.checkbox(&mut s.sounds, "Play sounds when dictation starts and stops").changed();
             changed |= ui.checkbox(&mut s.show_bar, "Show the flow bar at the bottom of the screen").changed();
             changed |= ui.checkbox(&mut s.restore_clipboard, "Put back what was on the clipboard after pasting").changed();
@@ -967,7 +982,7 @@ impl AdvaFlow {
                     });
                 }
             });
-            ui.label(RichText::new("Adva-Flow types by pasting into whichever window is selected when you finish speaking. Key presses come from a small helper called \"adva-flow-typing\": turn it on once under Privacy & Security > Accessibility and it stays allowed, even when Adva-Flow is updated.").color(p.muted).size(12.5));
+            ui.label(RichText::new("Adva-Flow types by pasting into whichever window is selected when you finish speaking. Key presses come from a small helper called \"adva-flow-keys\": turn it on once under Privacy & Security > Accessibility and it stays allowed, even when Adva-Flow is updated.").color(p.muted).size(12.5));
             if ui.link("Show the helper in Finder").clicked() {
                 if let Some(path) = platform::typing_helper_path() {
                     let _ = std::process::Command::new("open").arg("-R").arg(path).spawn();

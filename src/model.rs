@@ -82,7 +82,10 @@ pub struct Settings {
     pub extra_apps: HashMap<AppGroup, Vec<String>>,
     pub sounds: bool,
     pub show_bar: bool,
+    /// Old on/off switch for the "press enter" command; read only to carry it over.
     pub press_enter_command: bool,
+    /// When to press Enter after typing (None = not chosen yet: follow the old switch).
+    pub enter_mode: Option<EnterMode>,
     pub keep_history: bool,
     pub restore_clipboard: bool,
     pub dark: bool,
@@ -103,6 +106,7 @@ impl Default for Settings {
             sounds: true,
             show_bar: true,
             press_enter_command: false,
+            enter_mode: None,
             keep_history: true,
             restore_clipboard: true,
             dark: false,
@@ -110,7 +114,35 @@ impl Default for Settings {
     }
 }
 
+/// When Adva-Flow presses Enter after typing into another app.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub enum EnterMode {
+    /// Never.
+    Off,
+    /// Only when the dictation ends with "press enter" / "hit enter".
+    WhenSaid,
+    /// After every dictation (saying "press enter" is then simply removed).
+    Always,
+}
+
+impl EnterMode {
+    pub const ALL: [EnterMode; 3] = [EnterMode::Off, EnterMode::WhenSaid, EnterMode::Always];
+    pub fn label(self) -> &'static str {
+        match self {
+            EnterMode::Off => "Never",
+            EnterMode::WhenSaid => "When I end with \"press enter\"",
+            EnterMode::Always => "After every dictation",
+        }
+    }
+}
+
 impl Settings {
+    /// The Enter choice. People who had the old "press enter" box ticked expected Enter
+    /// after every dictation, so that becomes "after every dictation".
+    pub fn enter_mode(&self) -> EnterMode {
+        self.enter_mode.unwrap_or(if self.press_enter_command { EnterMode::Always } else { EnterMode::Off })
+    }
+
     pub fn style_for(&self, g: AppGroup) -> Style {
         self.styles.get(&g).copied().unwrap_or(Style::Formal)
     }
