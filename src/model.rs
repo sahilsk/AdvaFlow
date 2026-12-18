@@ -82,6 +82,8 @@ pub struct Settings {
     pub extra_apps: HashMap<AppGroup, Vec<String>>,
     pub sounds: bool,
     pub show_bar: bool,
+    /// Where the floating bar was dragged to (screen points, top-left); None = bottom centre.
+    pub bar_pos: Option<[f32; 2]>,
     /// Old on/off switch for the "press enter" command; read only to carry it over.
     pub press_enter_command: bool,
     /// When to press Enter after typing (None = not chosen yet: follow the old switch).
@@ -105,6 +107,7 @@ impl Default for Settings {
             extra_apps: HashMap::new(),
             sounds: true,
             show_bar: true,
+            bar_pos: None,
             press_enter_command: false,
             enter_mode: None,
             keep_history: true,

@@ -15,6 +15,8 @@ const RED: Color32 = Color32::from_rgb(0xd6, 0x45, 0x45);
 
 #[derive(Default)]
 pub struct UiState {
+    /// The floating bar was dragged this session, so its new position is tracked.
+    pub bar_moved: bool,
     pub dict_search: String,
     pub dict_new: String,
     pub dict_miss: String,
@@ -944,7 +946,14 @@ impl AdvaFlow {
             }).color(p.muted).size(12.5));
             ui.add_space(4.0);
             changed |= ui.checkbox(&mut s.sounds, "Play sounds when dictation starts and stops").changed();
-            changed |= ui.checkbox(&mut s.show_bar, "Show the flow bar at the bottom of the screen").changed();
+            ui.horizontal(|ui| {
+                changed |= ui.checkbox(&mut s.show_bar, "Show the floating bar (drag it anywhere)").changed();
+                if s.bar_pos.is_some() && ui.small_button("Put it back at the bottom").clicked() {
+                    s.bar_pos = None;
+                    self.ui.bar_moved = false;
+                    changed = true;
+                }
+            });
             changed |= ui.checkbox(&mut s.restore_clipboard, "Put back what was on the clipboard after pasting").changed();
             let before = s.dark;
             changed |= ui.checkbox(&mut s.dark, "Dark theme").changed();
@@ -1053,7 +1062,12 @@ impl AdvaFlow {
     pub fn draw_flow_bar(&mut self, ctx: &egui::Context) {
         let monitor = ctx.input(|i| i.viewport().monitor_size).unwrap_or(vec2(1440.0, 900.0));
         let size = vec2(320.0, 86.0);
-        let pos = egui::pos2((monitor.x - size.x) / 2.0, monitor.y - size.y - 64.0);
+        let default_pos = egui::pos2((monitor.x - size.x) / 2.0, monitor.y - size.y - 64.0);
+        // Where you last dragged it (kept on screen), else bottom centre.
+        let pos = match self.store.settings.bar_pos {
+            Some([x, y]) => egui::pos2(x.clamp(0.0, (monitor.x - size.x).max(0.0)), y.clamp(0.0, (monitor.y - size.y).max(0.0))),
+            None => default_pos,
+        };
         let builder = egui::ViewportBuilder::default()
             .with_title("Adva-Flow bar")
             .with_decorations(false)
@@ -1071,12 +1085,27 @@ impl AdvaFlow {
             Phase::Working => (false, false, true, 0.0),
             Phase::Idle => (false, false, false, 0.0),
         };
-        let hint = format!("Hold {} to dictate", self.store.settings.shortcuts.push_to_talk.label());
+        let hint = format!("Hold {} to dictate · drag to move", self.store.settings.shortcuts.push_to_talk.label());
+        let mut outer: Option<egui::Pos2> = None;
         ctx.show_viewport_immediate(egui::ViewportId::from_hash_of("flow-bar"), builder, |ctx, _| {
             egui::CentralPanel::default().frame(Frame::NONE).show(ctx, |ui| {
                 paint_bar(ui, ctx, &BarState { recording, hands_free, working, secs, levels: &levels, hint: &hint }, &mut act);
             });
+            outer = ctx.input(|i| i.viewport().outer_rect.map(|r| r.min));
         });
+        if act == Some("drag") {
+            self.ui.bar_moved = true;
+        }
+        // After a drag, remember where the bar ended up (saved with the settings).
+        if self.ui.bar_moved {
+            if let Some(p) = outer {
+                let changed = self.store.settings.bar_pos.map(|[x, y]| (x - p.x).abs() > 1.0 || (y - p.y).abs() > 1.0).unwrap_or(true);
+                if changed {
+                    self.store.settings.bar_pos = Some([p.x, p.y]);
+                    self.save();
+                }
+            }
+        }
         match act {
             Some("start") => self.start(true, false),
             Some("cancel") => self.cancel(),
@@ -1127,7 +1156,15 @@ pub fn paint_bar(ui: &mut Ui, ctx: &egui::Context, st: &BarState, act: &mut Opti
         painter.line_segment([egui::pos2(rect.left() + inset, y), egui::pos2(rect.right() - inset, y)], Stroke::new(1.0_f32, Color32::from_rgba_unmultiplied(255, 255, 255, 40)));
     }
         painter.rect_stroke(rect, radius, Stroke::new(1.0_f32, Color32::from_rgba_unmultiplied(255, 255, 255, 70)), egui::StrokeKind::Inside);
-        let resp = ui.interact(rect, ui.id().with("pill"), Sense::click());
+        let resp = ui.interact(rect, ui.id().with("pill"), Sense::click_and_drag());
+        // Grab the pill to move the whole bar window anywhere (the OS does the moving).
+        if resp.drag_started() {
+            ctx.send_viewport_cmd(egui::ViewportCommand::StartDrag);
+            *act = Some("drag");
+        }
+        if resp.hovered() {
+            ctx.set_cursor_icon(egui::CursorIcon::Grab);
+        }
         let t = ui.input(|i| i.time) as f32;
         if recording && w > 120.0 {
             let pad = if hands_free { 40.0 } else { 58.0 };

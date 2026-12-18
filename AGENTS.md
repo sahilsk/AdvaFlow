@@ -208,6 +208,11 @@ Stats (`stats()`): WPM is computed over the newest 100 entries with words > 0 an
 - Floating bar: `draw_flow_bar` makes the always-on-top, transparent, non-activating
   viewport; `paint_bar(ui, ctx, &BarState, &mut act)` paints it (shared with
   `bar_preview`). Animation and widget ids are salted with `ui.id()`.
+  Moving: the pill senses click-and-drag; `drag_started` sends `ViewportCommand::StartDrag`
+  (the OS moves the window). After a drag (`UiState::bar_moved`), the window's
+  `outer_rect` is saved to `Settings::bar_pos` and used, clamped to the screen, as the
+  builder position next time. `None` = bottom centre ("Put it back at the bottom" in
+  Settings).
 
 ---
 
