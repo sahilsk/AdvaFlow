@@ -954,6 +954,8 @@ impl AdvaFlow {
                     changed = true;
                 }
             });
+            changed |= ui.checkbox(&mut s.close_to_menu_bar, "Keep running in the menu bar when I close the window").changed();
+            ui.label(RichText::new("The red button then just hides the window. Use the Adva-Flow icon at the top of the screen to open it again or quit.").color(p.muted).size(12.5));
             changed |= ui.checkbox(&mut s.restore_clipboard, "Put back what was on the clipboard after pasting").changed();
             let before = s.dark;
             changed |= ui.checkbox(&mut s.dark, "Dark theme").changed();

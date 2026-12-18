@@ -82,6 +82,9 @@ pub struct AdvaFlow {
     pub ui: crate::ui::UiState,
     dirty: bool,
     window_solid: bool,
+    tray: Option<crate::tray::Tray>,
+    quitting: bool,
+    pub window_hidden: bool,
 }
 
 impl AdvaFlow {
@@ -119,6 +122,10 @@ impl AdvaFlow {
                 Err(e) => hotkey_error = Some(e),
             }
         }
+        let tray = if screenshot.is_none() { crate::tray::Tray::new(cc.egui_ctx.clone()) } else { None };
+        if std::env::var_os("ADVA_FLOW_DEBUG").is_some() {
+            eprintln!("menu bar icon: {}", if tray.is_some() { "created" } else { "not created" });
+        }
         Self {
             speech: if store.settings.new_engine && platform::new_engine_available() { SpeechAuth::Allowed } else { platform::speech_status() },
             mics: crate::audio::input_devices(),
@@ -148,6 +155,9 @@ impl AdvaFlow {
             ui: Default::default(),
             dirty: false,
             window_solid: false,
+            tray,
+            quitting: false,
+            window_hidden: false,
         }
     }
 
@@ -359,6 +369,59 @@ impl AdvaFlow {
         }
     }
 
+    /// Pastes the last dictation into whichever window is selected.
+    pub fn paste_last(&mut self) {
+        if let Some(t) = self.last_text() {
+            let restore = self.store.settings.restore_clipboard;
+            let v_key = platform::v_key_code();
+            std::thread::spawn(move || {
+                let _ = platform::paste_into(None, &t, false, restore, v_key);
+            });
+        }
+    }
+
+    /// Hides the window: Adva-Flow keeps running from the menu bar (no Dock icon).
+    pub fn hide_to_menu_bar(&mut self, ctx: &egui::Context) {
+        ctx.send_viewport_cmd(egui::ViewportCommand::Visible(false));
+        crate::tray::set_dock_icon(false);
+        self.window_hidden = true;
+    }
+
+    pub fn show_window(&mut self, ctx: &egui::Context) {
+        crate::tray::set_dock_icon(true);
+        ctx.send_viewport_cmd(egui::ViewportCommand::Visible(true));
+        ctx.send_viewport_cmd(egui::ViewportCommand::Focus);
+        self.window_hidden = false;
+    }
+
+    fn handle_tray(&mut self, ctx: &egui::Context) {
+        let actions = self.tray.as_ref().map(|t| t.poll()).unwrap_or_default();
+        for a in actions {
+            match a {
+                crate::tray::TrayAction::Open => self.show_window(ctx),
+                crate::tray::TrayAction::Dictate => match self.phase {
+                    Phase::Idle => self.start(true, false),
+                    Phase::Recording(_) => self.finish(),
+                    Phase::Working => self.busy_note(),
+                },
+                crate::tray::TrayAction::PasteLast => self.paste_last(),
+                crate::tray::TrayAction::Quit => {
+                    self.quitting = true;
+                    ctx.send_viewport_cmd(egui::ViewportCommand::Close);
+                }
+            }
+        }
+        let recording = self.is_recording();
+        if let Some(t) = self.tray.as_mut() {
+            t.set_recording(recording);
+        }
+        // The red button hides the window instead of quitting (when the menu bar icon exists).
+        if ctx.input(|i| i.viewport().close_requested()) && !self.quitting && self.tray.is_some() && self.store.settings.close_to_menu_bar {
+            ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
+            self.hide_to_menu_bar(ctx);
+        }
+    }
+
     pub fn last_text(&self) -> Option<String> {
         self.store.history.first().map(|h| if h.show_raw { h.raw.clone() } else { h.text.clone() })
     }
@@ -411,15 +474,7 @@ impl AdvaFlow {
                 }
                 Phase::Working => self.busy_note(),
             },
-            (Action::PasteLast, true) => {
-                if let Some(t) = self.last_text() {
-                    let restore = self.store.settings.restore_clipboard;
-                    let v_key = platform::v_key_code();
-                    std::thread::spawn(move || {
-                        let _ = platform::paste_into(None, &t, false, restore, v_key);
-                    });
-                }
-            }
+            (Action::PasteLast, true) => self.paste_last(),
             (Action::CopyLast, true) => {
                 if let Some(t) = self.last_text() {
                     let _ = platform::copy_text(&t);
@@ -526,6 +581,7 @@ impl eframe::App for AdvaFlow {
             self.window_solid = true;
         }
         self.tick(ctx);
+        self.handle_tray(ctx);
         self.draw(ctx);
         if self.screenshot.is_none() && self.store.settings.show_bar {
             self.draw_flow_bar(ctx);

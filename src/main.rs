@@ -5,6 +5,7 @@ mod model;
 mod platform;
 mod responsible;
 mod text;
+mod tray;
 mod ui;
 
 fn main() -> eframe::Result<()> {

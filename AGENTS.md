@@ -59,6 +59,7 @@ src/model.rs       Settings / Shortcuts / HistoryEntry / Store (JSON), stats, de
 src/platform.rs    macOS glue: speech engines, frontmost app, paste, V key, permissions, sounds
 src/audio.rs       microphone capture (cpal) → normalised mono WAV
 src/hotkeys.rs     global shortcuts (global-hotkey crate) → Action
+src/tray.rs        menu-bar icon (tray-icon/muda): Open / Start-Stop dictation / Paste last / Quit
 helper/speech.swift      Apple SpeechAnalyzer + DictationTranscriber, built by build.rs
 helper/keys.c          the only code that presses keys (check / request / paste / key)
 helper/bin/adva-flow-keys  PREBUILT typing helper, committed; do not rebuild casually (see §5)
@@ -178,6 +179,17 @@ These have each caused a real failure. Keep the fixes:
 Paste timings (from the original's helper): 150 ms after writing the clipboard, Cmd+V with
 the V key found in the current keyboard layout (`v_key_code`, which must run on the main
 thread), and the old clipboard restored 500 ms later.
+
+### Menu bar and closing the window
+- `tray::Tray::new` (not in screenshot mode) builds the menu-bar icon: a template image
+  drawn in code, so macOS tints it. Menu clicks arrive through `MenuEvent::set_event_handler`
+  into a channel, and `AdvaFlow::handle_tray` (every frame) acts on them.
+- With `Settings::close_to_menu_bar` (default on), the red button's close request is
+  cancelled (`ViewportCommand::CancelClose`) and `hide_to_menu_bar` hides the window and
+  the Dock icon (`tray::set_dock_icon(false)` → activation policy Accessory). "Open
+  Adva-Flow" calls `show_window`. "Quit" sets `quitting` and sends `ViewportCommand::Close`.
+- eframe keeps calling `update` while the root window is hidden (tested), so hotkeys, the
+  floating bar and dictation keep working with the window closed.
 
 ---
 

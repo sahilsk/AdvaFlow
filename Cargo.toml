@@ -31,10 +31,11 @@ strip = "none"
 strip = "none"
 
 [target.'cfg(target_os = "macos")'.dependencies]
+tray-icon = "0.21"
 libc = "0.2"
 objc2 = "0.6"
 block2 = "0.6"
 objc2-foundation = { version = "0.3", features = ["NSString", "NSURL", "NSLocale", "NSError", "NSOperation", "NSArray", "NSSet", "NSObject", "block2"] }
 objc2-speech = { version = "0.3", features = ["SFSpeechRecognizer", "SFSpeechRecognitionRequest", "SFSpeechRecognitionResult", "SFSpeechRecognitionTask", "SFTranscription", "SFSpeechRecognitionTaskHint", "block2"] }
-objc2-app-kit = { version = "0.3", features = ["NSWorkspace", "NSRunningApplication", "NSView", "NSWindow", "NSColor", "NSResponder", "NSGraphics"] }
+objc2-app-kit = { version = "0.3", features = ["NSWorkspace", "NSRunningApplication", "NSView", "NSWindow", "NSColor", "NSResponder", "NSGraphics", "NSApplication", "NSRunningApplication"] }
 raw-window-handle = "0.6"

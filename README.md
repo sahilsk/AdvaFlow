@@ -25,8 +25,11 @@ Apple's own dictation engine: no accounts, no cloud keys.
 - **"Press enter" command** — end with "press enter" to send a chat message.
 - **History & stats** — today's and earlier dictations (copy, undo cleanup, delete), total
   words, words per minute, streak, and how much faster than typing.
-- **Floating glass bar** — a slim pill at the bottom of the screen that shows live voice
-  bars while you talk.
+- **Floating glass bar** — a slim pill that shows live voice bars while you talk; drag it
+  anywhere.
+- **Lives in the menu bar** — closing the window keeps Adva-Flow running; its icon at the
+  top of the screen opens the window, starts or stops dictation, pastes the last
+  transcript, or quits.
 
 | Style | Dictionary | Snippets |
 |---|---|---|
